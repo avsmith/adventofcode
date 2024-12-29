@@ -23,25 +23,23 @@ input = f.read()
 
 grid = [[c for c in l] for l in input.splitlines()]
 
-posx = 0
-posy = 0
+
+startx = 0
+starty = 0
 
 for y in range(len(grid)):
     for x in range(len(grid[y])):
         if grid[y][x] == "^":
-            posx = x
-            posy = y
+            startx = x
+            starty = y
             
+
 my = len(grid)
 mx = len(grid[0])
 
-direction = "^"
+startdir = "^"
 movex = 0
 movey = -1
-
-zs = defaultdict(str)
-
-zs[(posx,posy)] = "Z"
 
 def turn(d):
     if d == "^":
@@ -54,19 +52,26 @@ def turn(d):
         return("^",0,-1)
     
 
-while posx >= 0 and posx < mx and posy >=0 and posy < my:
-    nx = posx + movex
-    ny = posy + movey
+def find_moves(direction="^", x=0, y=0):
+    zs = defaultdict(str)
+    zs[(x,y)] = "Z"
+
+    while x >= 0 and x < mx and y >=0 and y < my:
+        nx = x + movex
+        ny = y + movey
     
-    if nx <0 or nx >= mx or ny <0 or ny >= my:
-        break
-    elif grid[ny][nx] == "#":
-        direction, movex, movey = turn(direction)
-    else:
-        posx= nx
-        posy = ny
-        zs[(posx,posy)] = "Z"
+        if nx <0 or nx >= mx or ny <0 or ny >= my:
+            break
+        elif grid[ny][nx] == "#":
+            direction, movex, movey = turn(direction)
+        else:
+            x= nx
+            y = ny
+            zs[(x,y)] = "Z"
+    return(len(zs))
+    
+print(find_moves(startdir, startx, starty))
     
 
-print(len(zs)) 
+ 
 
