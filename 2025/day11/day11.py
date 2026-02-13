@@ -12,21 +12,18 @@ def make_graph(text):
 			g.add_edge(start,end)
 	return(g)
 
-def part1(g):
+def part1(paths):
+	return len(list(paths))
 	
-	return len(list(nx.all_simple_paths(g, "you", "out")))
-	
-
-
-
 def main(debug):
 	if (debug):
 		text = Path("test11.txt").read_text()
 	else:
 		text = Path("input11.txt").read_text()
 	g = make_graph(text)
-	p1 = part1(g)
-	print("Part1": p1)
+	paths = nx.all_simple_paths(g, "you", "out")
+	p1 = part1(paths)
+	print("Part1:", p1)
 
 
 if __name__ == "__main__":
