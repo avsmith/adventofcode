@@ -27,8 +27,6 @@ def rainbow_dist(c):
 
 print("Part 1:", rainbow_dist(input))
 
-
-
 def part2_order(c):
 	return(rainbow[0] + rainbow[1:][::-1])
 
