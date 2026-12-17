@@ -25,5 +25,18 @@ def rainbow_dist(c):
 		s += rdist[p]
 	return(s)
 
-print(rainbow_dist(input))
+print("Part 1:", rainbow_dist(input))
 
+
+
+def part2_order(c):
+	return(rainbow[0] + rainbow[1:][::-1])
+
+order = part2_order(rainbow)
+
+rank = {val: i for i, val in enumerate(order)}
+
+
+sortedc = sorted(input, key=lambda x: rank.get(x, len(order)))
+
+print("Part 2:", rainbow_dist("".join(sortedc)))
