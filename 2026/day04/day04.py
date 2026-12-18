@@ -8,7 +8,7 @@ total = 0
 
 def valid_size(b):
 	for k in range(1,len(b)+1):
-		if all([len(set(y) - set("?")) <= 1 for y in [barcode[x::k] for x in range(len(barcode))]]):
+		if all([len(set(y) - set("?")) <= 1 for y in [b[x::k] for x in range(len(b))]]):
 			return k
 		else:
 			continue
@@ -17,4 +17,5 @@ for barcode in barcodes:
 	total += valid_size(barcode)
 
 
-print (total)
+print ("Part 1:", total)
+print("Part 2:", valid_size("".join(barcodes)))
