@@ -34,4 +34,45 @@ for i in range(len(grid)-1):
 					count += 1
 
 print(count)
-	
+
+
+
+def all_pivot_squares(r, c, height, width):
+			west = c
+			east = width - 1 - c
+			south = height - 1 - r
+			
+			max_d = min(south, east + west)
+			
+			for d in range(1, max_d + 1):
+				min_b = max(0, d - east)
+				max_b = min(d - 1, west)
+			
+				for b in range(min_b, max_b + 1):
+					a = d - b
+			
+					yield (
+						(r, c),              # TL
+						(r + b, c + a),      # TR
+						(r + a, c - b),      # BL
+						(r + d, c + a - b)   # BR
+					)
+
+
+
+height = len(grid)
+width = len(grid[0])
+
+count2 = 0
+
+for i in range(height):
+	for j in range(width):
+		if grid[i][j] != "#":
+			continue
+
+		for square in all_pivot_squares(i, j, height, width):
+			if all(grid[r][c] == "#" for r, c in square):
+				count2 += 1
+
+print(count2)		
+			
