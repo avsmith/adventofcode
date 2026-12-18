@@ -1,64 +1,41 @@
 #!/usr/bin/env python3
 
-import os
-import sys
-
-f = open(os.path.join(sys.path[0], "input.txt"))
-d = f.read()
-
-grid = [list(line) for line in d.splitlines()]
-
-count = 0
-box_sizes = list(range(1,len(grid)))
-#print(box_sizes)
-
-for i in range(len(grid)-1):
-	for j in range(len(grid)-1):
-		for w in box_sizes:
-			bot = i+w
-			right = j+w
-			if bot < len(grid) and right < len(grid):
-				if all(x == "#" for x in [grid[i][j],grid[bot][j],grid[i][right],grid[bot][right]]):
-					count += 1
-
-print(count)
-
-def all_pivot_squares(r, c, height, width):
-			west = c
-			east = width - 1 - c
-			south = height - 1 - r
-			
-			max_d = min(south, east + west)
-			
-			for d in range(1, max_d + 1):
-				min_b = max(0, d - east)
-				max_b = min(d - 1, west)
-			
-				for b in range(min_b, max_b + 1):
-					a = d - b
-			
-					yield (
-						(r, c),              # TL
-						(r + b, c + a),      # TR
-						(r + a, c - b),      # BL
-						(r + d, c + a - b)   # BR
-					)
+from pathlib import Path
 
 
+def count_squares(grid):
+	points = {
+		(r, c)
+		for r, row in enumerate(grid)
+		for c, ch in enumerate(row)
+		if ch == "#"
+	}
 
-height = len(grid)
-width = len(grid[0])
+	unrotated = 0
+	rotated = 0
 
-count2 = 0
+	for r, c in points:
+		for rr, cc in points:
+			if cc <= c or rr < r:
+				continue
 
-for i in range(height):
-	for j in range(width):
-		if grid[i][j] != "#":
-			continue
+			a = cc - c
+			b = rr - r
 
-		for square in all_pivot_squares(i, j, height, width):
-			if all(grid[r][c] == "#" for r, c in square):
-				count2 += 1
+			if ((r + a, c - b) in points and
+				(r + a + b, c + a - b) in points):
 
-print(count2)		
-			
+				if b == 0:
+					unrotated += 1
+				else:
+					rotated += 1
+
+	return unrotated, rotated
+
+
+grid = Path(__file__).with_name("input.txt").read_text().splitlines()
+
+unrotated, rotated = count_squares(grid)
+
+print(unrotated)
+print(unrotated + rotated)
