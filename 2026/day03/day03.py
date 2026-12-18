@@ -1,21 +1,9 @@
 #!/usr/bin/env python3
 
-test = """#.#.#
-.....
-#.#.#
-.....
-#.#.#"""
+import os
+import sys
 
-test2 = """#####
-#####
-#####
-#####
-#####"""
-
-#f = open(os.path.join(sys.path[0], "input.txt"))
-#data = f.read()
-
-f = open("input.txt", "r", encoding="utf-8")
+f = open(os.path.join(sys.path[0], "input.txt"))
 d = f.read()
 
 grid = [list(line) for line in d.splitlines()]
@@ -34,8 +22,6 @@ for i in range(len(grid)-1):
 					count += 1
 
 print(count)
-
-
 
 def all_pivot_squares(r, c, height, width):
 			west = c
