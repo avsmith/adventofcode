@@ -26,21 +26,17 @@ possible_buttons = [
 def button_result(buttons):
 	v = '0'
 	for b in buttons:
-		if bool(re.fullmatch(r"^[0-9]+$", b)):
-			v = v + b
-		elif match := re.fullmatch(r"\*(\d+)", b) :
-			d = int(match.group(1))
-			v = str(int(v) * d)
-		elif match := re.fullmatch(r"/(\d+)", b) :
-			d = int(match.group(1))
-			v = str(int(v) // d)
-		elif match := re.fullmatch(r"(\d)->(\d)", b):
-			f = match.group(1) 
-			s = match.group(2) 
-			v = v.replace(f,s)
-		elif b == "oct":
+		if b.isdigit():
+			v += b
+		if b.startswith("*"):
+			v = str(int(v) * int(b[1:]))
+		if b.startswith("/"):
+			v = str(int(v) // int(b[1:]))
+		if match := re.fullmatch(r"(\d)->(\d)", b):
+			v= v.replace(*match.groups())
+		if b == "oct":
 			v = format(int(v),'o')
-		elif b == 'bksp':
+		if b == 'bksp':
 			v = str(int(v) // 10)
 	return (v)
 
