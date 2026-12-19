@@ -8,38 +8,35 @@ from pathlib import Path
 buttons = Path(__file__).with_name("input.txt").read_text().split()
 buttons = [b.strip("[]") for b in buttons]
 
-possible_buttons = [
-			[buttons[0], *combo]
-			for r in range(3)
-			for combo in product(buttons, repeat=r)
-		]
+def press(v, b):
+	if b.isdecimal():
+		return v + b
+	if b.startswith("*"):
+		return str(int(v) * int(b[1:]))
+	if b.startswith("/"):
+		return str(int(v) // int(b[1:]))
+	if match := re.fullmatch(r"(\d)->(\d)", b):
+		return v.replace(*match.groups())
+	if b == "oct":
+		return format(int(v), "o")
+	if b == "bksp":
+		return str(int(v) // 10)
 
-max_length = 3
-possible_buttons = [
-			list(combo)
-			for r in range(1, max_length + 1)
-			for combo in product(buttons, repeat=r)
-		]	
+	raise ValueError(f"Unknown button: {b}")
 	
-#print(possible_buttons)
+states = {"0"}
+results = set()
 
-def button_result(buttons):
-	v = '0'
-	for b in buttons:
-		if b.isdigit():
-			v += b
-		if b.startswith("*"):
-			v = str(int(v) * int(b[1:]))
-		if b.startswith("/"):
-			v = str(int(v) // int(b[1:]))
-		if match := re.fullmatch(r"(\d)->(\d)", b):
-			v= v.replace(*match.groups())
-		if b == "oct":
-			v = format(int(v),'o')
-		if b == 'bksp':
-			v = str(int(v) // 10)
-	return (v)
+MAX_LENGTH = 3
+for _ in range(MAX_LENGTH):
+	states = {
+		press(v, b)
+		for v in states
+		for b in buttons
+		}
+	
+	results.update(map(int, states))
 
-
-print("Part 1:", sum(set([int(button_result(b)) for b in possible_buttons ])))
+#print(results)
+print("Part 1:", sum(results))
 	
