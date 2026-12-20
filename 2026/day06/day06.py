@@ -17,30 +17,23 @@ lines = Path(__file__).with_name("input.txt").read_text().splitlines()
 lights = defaultdict(set)
 
 for line in lines:
-	l, c = line.split("-")
+	light, connections = line.split("-")
 
-	for c2 in c.split(","):
-		lights[l].add(c2)
-		lights[c2].add(l)
-		
+	for neighbour in connections.split(","):
+		lights[light].add(neighbour)
+		lights[neighbour].add(light)
 
-print(len(lights))
-print(len([k for k, v in lights.items() if len(v) == 1]))
+def remove_edges(lights):
+	to_remove = {k for k, v in lights.items() if len(v) < 4}
 
-print(len([k for k, v in lights.items() if len(v) == 2]))
-
-print(len([k for k, v in lights.items() if len(v) == 3]))
-print(len([k for k, v in lights.items() if len(v) == 4]))
-
-
-def remove_edges(l):
-	to_remove = [k for k, v in l.items() if len(v) <= 3]
-	newlights = {k: [x for x in v if x not in to_remove] for k, v in l.items() if len(v) == 4}
-	print(len(newlights))
-	return(newlights)
+	return {
+		k: v - to_remove
+		for k, v in lights.items()
+		if k not in to_remove
+	}
 
 
 while len(lights) > 1:
 	lights = remove_edges(lights)
-	
-print(lights)
+
+print("Part 1:", next(iter(lights)))
