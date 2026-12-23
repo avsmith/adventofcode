@@ -12,16 +12,20 @@ test = '''7-8
 
 from collections import defaultdict
 
-lines = Path(__file__).with_name("input.txt").read_text().splitlines()
+file = "input.txt"
 
-lights = defaultdict(set)
+def load_lights(file):
+	lines = Path(__file__).with_name(file).read_text().splitlines()
+	lights = defaultdict(set)
+	
+	for line in lines:
+		light, connections = line.split("-")
+		for neighbor in connections.split(","):
+			lights[light].add(neighbor)
+			lights[neighbor].add(light)
+	return(lights)
 
-for line in lines:
-	light, connections = line.split("-")
-
-	for neighbour in connections.split(","):
-		lights[light].add(neighbour)
-		lights[neighbour].add(light)
+lights = load_lights(file)
 
 def remove_edges(lights):
 	to_remove = {k for k, v in lights.items() if len(v) < 4}
@@ -32,8 +36,11 @@ def remove_edges(lights):
 		if k not in to_remove
 	}
 
+def part1(lights):
+	while len(lights) > 1:
+		lights = remove_edges(lights)
+	
+	return next(iter(lights))
 
-while len(lights) > 1:
-	lights = remove_edges(lights)
+print("Part 1:", part1(lights))
 
-print("Part 1:", next(iter(lights)))
