@@ -93,42 +93,47 @@ def align_grid(coords, known):
         offsets = []
 
         for light, (kx, ky) in known.items():
-            x, y = coords[light]
-            tx, ty = transform(x, y, swap, sx, sy)
+            tx, ty = transform(*coords[light], swap, sx, sy)
             offsets.append((kx - tx, ky - ty))
 
         if len(set(offsets)) == 1:
             return (swap, sx, sy, *offsets[0])
+    raise ValueError("No matching orientation found")
 
 
-def adjust_coords(lights):
+def reconstruct_grid(lights):
     corners = [k for k, v in lights.items() if len(v) == 2]
+
     first_corner = corners[0]
     dists_corner1 = distances(first_corner, lights)
+
     second_corner = min(
         (c for c in corners if c != first_corner), key=dists_corner1.get
     )
+
     dists_corner2 = distances(second_corner, lights)
     width = dists_corner1[second_corner]
-    coords = {}
-    for light in lights:
-        d1 = dists_corner1[light]
-        d2 = dists_corner2[light]
-        x, y = get_xy(d1, d2, width)
-        coords[light] = (x, y)
 
-    x, y = get_xy(d1, d2, width)
-    swap, sx, sy, ox, oy = align_grid(coords, known)
+    return {
+        light: get_xy(dists_corner1[light], dists_corner2[light], width)
+        for light in lights
+    }
 
-    for light, (bx, by) in coords.items():
-        coords[light] = transform(bx, by, swap, sx, sy, ox, oy)
-    return coords
+
+def adjust_coords(lights, known):
+    coords = reconstruct_grid(lights)
+    alignment = align_grid(coords, known)
+
+    return {light: transform(*pos, *alignment) for light, pos in coords.items()}
 
 
 def get_adjusted_pos(lights, light):
-    coords = adjust_coords(lights)
+    coords = adjust_coords(lights, known)
     return coords[light]
 
 
-light = "2026"
-print("Part 2:", get_adjusted_pos(lights, light))
+def part2(lights, known):
+    return adjust_coords(lights, known)["2026"]
+
+
+print("Part 2:", part2(lights, known))
