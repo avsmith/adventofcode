@@ -74,6 +74,7 @@ known = {
     "3": (56, 35),
 }
 
+
 def get_xy(d1, d2, width):
     y = (d1 + d2 - width) // 2
     x = d1 - y
@@ -91,14 +92,14 @@ def align_grid(coords, known):
     for swap, sx, sy in product([False, True], [1, -1], [1, -1]):
         offsets = []
 
-    
         for light, (kx, ky) in known.items():
             x, y = coords[light]
             tx, ty = transform(x, y, swap, sx, sy)
             offsets.append((kx - tx, ky - ty))
-    
+
         if len(set(offsets)) == 1:
             return (swap, sx, sy, *offsets[0])
+
 
 def adjust_coords(lights):
     corners = [k for k, v in lights.items() if len(v) == 2]
@@ -113,7 +114,7 @@ def adjust_coords(lights):
     for light in lights:
         d1 = dists_corner1[light]
         d2 = dists_corner2[light]
-        x, y = get_xy(d1,d2,width)
+        x, y = get_xy(d1, d2, width)
         coords[light] = (x, y)
 
     x, y = get_xy(d1, d2, width)
@@ -121,11 +122,13 @@ def adjust_coords(lights):
 
     for light, (bx, by) in coords.items():
         coords[light] = transform(bx, by, swap, sx, sy, ox, oy)
-    return(coords)
+    return coords
+
 
 def get_adjusted_pos(lights, light):
     coords = adjust_coords(lights)
-    return(coords[light])
-    
-light = '2026'
-print("Part 2:",get_adjusted_pos(lights, light))
+    return coords[light]
+
+
+light = "2026"
+print("Part 2:", get_adjusted_pos(lights, light))
