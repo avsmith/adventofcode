@@ -15,16 +15,33 @@ seed = values[1]
 start = int(values[4])
 length = int(values[7])
 
-string = str(seed)
-round = 0
+def triangular(n):
+    return n * (n + 1) // 2
 
 
-while len(string) < start + length:
-    extract = string[round : 2 * round + 1]
+def get_character(index):
+    while index >= len(seed):
+        k = index - len(seed)
+        n = (isqrt(8 * k + 1) - 1) // 2 + 1
+        previous_length = len(seed) + triangular(n - 1)
+        offset = index - previous_length
+        index = 2 * n - 2 - offset 
+ 
 
-    string += extract[::-1]
-    round += 1
-
-print("Part 1:", string[start - 1 : start - 1 + length])
+    return seed[index]
 
 
+addition = 100000000000000
+
+password = ''
+for i in range(start+addition-1, start+addition+length-1):
+    password += get_character(i)
+
+def get_password(start, length):
+    password = ''
+    for i in range(start-1, start+length-1):
+        password += get_character(i)
+    return(password)  
+
+print("Part 1:", get_password(start, length))
+print("Part 2:", get_password(start+addition, length))
