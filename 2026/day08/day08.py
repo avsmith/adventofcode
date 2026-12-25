@@ -33,10 +33,6 @@ def get_character(index):
 
 addition = 100000000000000
 
-password = ""
-for i in range(start + addition - 1, start + addition + length - 1):
-    password += get_character(i)
-
 
 def get_password(start, length):
     password = ""
