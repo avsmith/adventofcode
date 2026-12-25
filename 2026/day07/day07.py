@@ -2,7 +2,8 @@
 
 from pathlib import Path
 from collections import defaultdict
-from itertools import combinations
+from fractions import Fraction
+
 
 # ==================================================
 # Parse input
@@ -29,49 +30,160 @@ for line in lines:
         locations[start].append(("from", x, y, parts[2]))
 
 
-from sympy import Symbol, linsolve
+# ==================================================
+# Collect all location names
+# ==================================================
+
+names = set(locations)
+
+for instructions in locations.values():
+    for location in instructions:
+        if location[0] == "from":
+            names.add(location[3])
+
+        elif location[0] == "between":
+            names.update(location[1:])
+
+names = sorted(names)
+
+columns = {
+    name: i
+    for i, name in enumerate(names)
+}
+
+n = len(names)
 
 
-def solve_axis(axis):
-    symbols = {}
-    equations = []
+# ==================================================
+# Build augmented matrix
+# ==================================================
 
-    def var(name):
-        if name not in symbols:
-            symbols[name] = Symbol(name)
-        return symbols[name]
+matrix = []
 
-    for name, instructions in locations.items():
-        a = var(name)
+for name, instructions in locations.items():
+    for location in instructions:
 
-        for location in instructions:
+        row = [Fraction(0)] * (n + 2)
 
-            if location[0] == "at":
-                _, x, y = location
-                value = (x, y)[axis]
+        if location[0] == "at":
+            _, x, y = location
 
-                equations.append(a - value)
+            row[columns[name]] = Fraction(1)
+            row[-2] = Fraction(x)
+            row[-1] = Fraction(y)
 
-            elif location[0] == "from":
-                _, xo, yo, ref = location
-                offset = (xo, yo)[axis]
+        elif location[0] == "from":
+            _, xo, yo, ref = location
 
-                equations.append(a - var(ref) - offset)
+            row[columns[name]] += 1
+            row[columns[ref]] -= 1
+            row[-2] = Fraction(xo)
+            row[-1] = Fraction(yo)
 
-            elif location[0] == "between":
-                _, ref1, ref2 = location
+        elif location[0] == "between":
+            _, ref1, ref2 = location
 
-                equations.append(2 * a - var(ref1) - var(ref2))
- 
-    solution = linsolve(equations, list(symbols.values()))
-    values = next(iter(solution))
+            row[columns[name]] += 2
+            row[columns[ref1]] -= 1
+            row[columns[ref2]] -= 1
 
-    return dict(zip(symbols, values))
-
-
-xs = solve_axis(0)
-ys = solve_axis(1)
+        matrix.append(row)
 
 
-print("Part 1:", (xs["SHOVEL"], ys["SHOVEL"]))
-print("Part 2:", (xs["X"], ys["X"]))
+# ==================================================
+# Gauss-Jordan elimination
+# ==================================================
+
+def gaussian_elimination(matrix, n):
+    pivot_row = 0
+
+    for col in range(n):
+
+        # Find a row with a nonzero pivot
+        pivot = None
+
+        for r in range(pivot_row, len(matrix)):
+            if matrix[r][col] != 0:
+                pivot = r
+                break
+
+        # No pivot in this column
+        if pivot is None:
+            continue
+
+        # Swap rows
+        matrix[pivot_row], matrix[pivot] = (
+            matrix[pivot],
+            matrix[pivot_row]
+        )
+
+        # Normalize the pivot row
+        divisor = matrix[pivot_row][col]
+
+        matrix[pivot_row] = [
+            value / divisor
+            for value in matrix[pivot_row]
+        ]
+
+        # Eliminate this column from every other row
+        for r in range(len(matrix)):
+
+            if r == pivot_row:
+                continue
+
+            factor = matrix[r][col]
+
+            if factor == 0:
+                continue
+
+            matrix[r] = [
+                a - factor * b
+                for a, b in zip(matrix[r], matrix[pivot_row])
+            ]
+
+        pivot_row += 1
+
+        if pivot_row == len(matrix):
+            break
+
+    return matrix
+
+
+matrix = gaussian_elimination(matrix, n)
+
+
+# ==================================================
+# Extract uniquely determined positions
+# ==================================================
+
+positions = {}
+
+for row in matrix:
+
+    nonzero = [
+        i
+        for i in range(n)
+        if row[i] != 0
+    ]
+
+    # Check for contradictory equations
+    if not nonzero:
+        if row[-2] != 0 or row[-1] != 0:
+            raise ValueError("Inconsistent equations")
+
+    # Exactly one unknown remains
+    elif len(nonzero) == 1:
+        col = nonzero[0]
+
+        x = row[-2] / row[col]
+        y = row[-1] / row[col]
+
+        positions[names[col]] = (x, y)
+
+
+# ==================================================
+# Results
+# ==================================================
+
+print("Part 1:", positions.get("SHOVEL"))
+print("Part 2:", positions.get("X"))
